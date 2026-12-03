@@ -567,10 +567,16 @@ final class RuntimeSmokeTests: XCTestCase {
             if source == "shutdown" { refusals.append(message) }
         }
         // Exactly the staged-bundle shape: a timer armed during evaluate().
+        // The deadline must land well after the off-queue shutdown below:
+        // shutdown lets a handler that already ran stand, so a deadline that
+        // beats the hop to the global queue fires legitimately and fails this
+        // test for the wrong reason. 20ms did exactly that on a loaded watchOS
+        // 10 simulator runner (2026-12-03), where the hop plus shutdown took
+        // about 70ms.
         try runtime.evaluate(
             #"""
             globalThis.__fireTimer = (id) => { __host.log("fired " + id); };
-            __host.setTimer(1, 20);
+            __host.setTimer(1, 500);
             """#)
 
         nonisolated(unsafe) let r = runtime
@@ -581,10 +587,10 @@ final class RuntimeSmokeTests: XCTestCase {
         }
         wait(for: [done], timeout: 5)
 
-        // Well past the 20ms deadline (plus its leeway): the source was
+        // Well past the 500ms deadline (plus its 50ms leeway): the source was
         // cancelled on the owning queue, so __fireTimer never ran.
         let settled = expectation(description: "deadline passed")
-        queue.asyncAfter(deadline: .now() + 0.2) { settled.fulfill() }
+        queue.asyncAfter(deadline: .now() + 0.7) { settled.fulfill() }
         wait(for: [settled], timeout: 5)
         XCTAssertEqual(fires, 0, "a cancelled timer must not fire after shutdown")
         // The source was CANCELLED, not merely refused at the JS entry: a
