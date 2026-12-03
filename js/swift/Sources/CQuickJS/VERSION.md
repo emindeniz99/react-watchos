@@ -1,7 +1,7 @@
-# Vendored: quickjs-ng v0.17.0
-Upstream commit: 6d46d07d04041b40f4f49eaa7fdebe44c314c699
+# Vendored: quickjs-ng v0.18.0
+Upstream commit: d7215b0ad3fc2c562e8317fd9bca058fd4863804
 
-Source: https://github.com/quickjs-ng/quickjs/archive/6d46d07d04041b40f4f49eaa7fdebe44c314c699.tar.gz
+Source: https://github.com/quickjs-ng/quickjs/archive/d7215b0ad3fc2c562e8317fd9bca058fd4863804.tar.gz
 License: MIT (see LICENSE in this directory)
 
 Core engine files only — `quickjs-libc` (the OS interface) is deliberately
@@ -37,7 +37,7 @@ sequence JSRuntime.swift uses.
    it needs no edit) and run `tools/embed-smoke/run.sh` to prove the new
    engine still embeds.
 
-Tarball SHA-256: a62cf1ff7d6d2f82b90a2d247a57e9eb56b81c03feb1f372a53923426e358cb0
+Tarball SHA-256: a49defe70cbcae9226d9fac025af116e87ebae2440dcff1ca3c80b79e1cdef0b
 (the archive as downloaded on the bump day; in the bot it is the propose→push
 handoff. GitHub does not promise archive bytes are stable, so a stale digest
 is not evidence of tampering — the `Upstream commit:` line is the identity,
