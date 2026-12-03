@@ -13,7 +13,8 @@ Swift Charts (watchOS 9+), minimal declarative form: one mark type over
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

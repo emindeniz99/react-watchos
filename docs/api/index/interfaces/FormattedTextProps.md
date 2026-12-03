@@ -17,7 +17,8 @@ for a number; `date` wins when both are set.
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 
