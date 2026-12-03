@@ -257,8 +257,12 @@ jobs:
   # never been loaded by anything. A floor nothing runs is a claim
   # (playground graduation lesson 14). Two rows: `floor` installs the LOWEST
   # version satisfying each range, `latest` the highest, both computed from
-  # package.json at run time (`npm view "pkg@range" version --json` lists the
-  # matches ascending) so there is no second version list to drift. Three of
+  # package.json at run time so there is no second version list to drift.
+  # `npm view "pkg@range" version --json` lists the matches in PUBLISH order,
+  # not version order, so the script sorts them: on 2026-12-02 Babel
+  # published @babel/core 7.29.17 after 8.1.5, the unsorted "latest" became
+  # 7.29.17 next to @babel/preset-react 8.1.5 (peer core ^8), and npm refused
+  # the install. Three of
   # the literal floors — @babel/core 7.20.0, the two presets at 7.18.0 — were
   # never published (7.20.2 / 7.18.6 are the first), which is why the leg
   # resolves ranges instead of trusting the literals. Then the two surfaces
@@ -300,10 +304,16 @@ jobs:
             const peers = JSON.parse(readFileSync("js/package.json", "utf8")).peerDependencies;
             const row = process.env.PEERS_ROW;
             const specs = [];
+            // Ascending by major.minor.patch. A range never matches a
+            // prerelease unless it names one, so three numbers decide.
+            const byVersion = (a, b) => {
+              const [x, y] = [a, b].map((v) => v.split(/[.+-]/).slice(0, 3).map(Number));
+              return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+            };
             for (const [name, range] of Object.entries(peers)) {
               const out = execFileSync("npm", ["view", `${name}@${range}`, "version", "--json"], { encoding: "utf8" }).trim();
               const parsed = out ? JSON.parse(out) : [];
-              const versions = Array.isArray(parsed) ? parsed : [parsed];
+              const versions = (Array.isArray(parsed) ? parsed : [parsed]).sort(byVersion);
               if (versions.length === 0) throw new Error(`${name}@${range}: nothing on npm satisfies the declared range`);
               const pick = row === "floor" ? versions[0] : versions[versions.length - 1];
               console.log(`${name.padEnd(32)} ${range.padEnd(22)} -> ${pick}`);
