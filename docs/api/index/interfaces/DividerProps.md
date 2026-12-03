@@ -10,7 +10,8 @@ Defined in: [js/src/components.ts:333](https://github.com/emindeniz99/react-watc
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

@@ -10,7 +10,9 @@ Defined in: [js/src/components.ts:221](https://github.com/emindeniz99/react-watc
 
 ## Extends
 
-- `A11yProps`.`GestureProps`.`ModifierProps`
+- `A11yProps`
+- `GestureProps`
+- `ModifierProps`
 
 ## Properties
 

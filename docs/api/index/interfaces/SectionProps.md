@@ -13,7 +13,8 @@ Grouped rows with an optional header/footer — meaningful inside <List>
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

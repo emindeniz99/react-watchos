@@ -12,7 +12,8 @@ Aligned rows/columns (SwiftUI `Grid`); children must be <GridRow>.
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

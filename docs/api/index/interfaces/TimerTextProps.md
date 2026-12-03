@@ -15,7 +15,8 @@ value, render a plain <Text> with the frozen string instead.
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

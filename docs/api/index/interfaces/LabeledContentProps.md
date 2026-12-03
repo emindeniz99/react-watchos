@@ -13,7 +13,8 @@ A label:value row (SwiftUI `LabeledContent`); children are the value
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

@@ -37,6 +37,7 @@ export function installShims(): void {
     // setTimeout(fn, -5) or NaN delay never reaches native verbatim.
     const clampDelay = (ms: number | undefined): number => {
       const n = Number(ms);
+      // biome-ignore lint/complexity/useMathMinMax: Math.max(NaN, 0) is NaN; the ternary maps NaN to 0.
       return n > 0 ? n : 0;
     };
     const arm = (
