@@ -18,7 +18,10 @@ edge independently:
 
 ## Extends
 
-- `A11yProps`.`GestureProps`.[`SwipeActionProps`](SwipeActionProps.md).`ModifierProps`
+- `A11yProps`
+- `GestureProps`
+- [`SwipeActionProps`](SwipeActionProps.md)
+- `ModifierProps`
 
 ## Properties
 

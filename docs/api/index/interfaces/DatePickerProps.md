@@ -12,7 +12,8 @@ Date/time picker. value and onChange are epoch milliseconds.
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

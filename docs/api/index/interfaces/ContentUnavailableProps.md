@@ -12,7 +12,8 @@ Standard empty-state placeholder (SwiftUI `ContentUnavailableView`).
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

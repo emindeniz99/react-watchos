@@ -12,7 +12,8 @@ Numeric +/- stepper.
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

@@ -13,7 +13,8 @@ System share sheet (SwiftUI `ShareLink`). Children are the custom
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

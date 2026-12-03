@@ -12,7 +12,8 @@ A MapKit map (watchOS 26): a region with markers and an optional route.
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 

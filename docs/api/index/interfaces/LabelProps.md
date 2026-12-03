@@ -12,7 +12,8 @@ Icon + text as one primitive (SwiftUI `Label(_:systemImage:)`).
 
 ## Extends
 
-- `A11yProps`.`ModifierProps`
+- `A11yProps`
+- `ModifierProps`
 
 ## Properties
 
