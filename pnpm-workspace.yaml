@@ -73,7 +73,7 @@ overrides:
 # `auditConfig.ignoreGhsas` key and exits 0 — it is an editor, not a filter —
 # so a workflow that passed it would never gate anything. When both keys
 # exist this `audit.ignore` list wins. The key is read
-# from pnpm 11.16 on (the pinned packageManager is 11.18); an older pnpm
+# from pnpm 11.16 on (the pinned packageManager is 11.29); an older pnpm
 # ignores it and prints the full list.
 #
 # Removal: the fix is a lockfile refresh, not a longer list. The 2026-10-03
