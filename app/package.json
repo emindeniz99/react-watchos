@@ -13,7 +13,7 @@
     "expo": "~57.0.25",
     "react": "19.2.3",
     "react-native": "0.86.3",
-    "react-native-watch-connectivity": "^2.0.0",
+    "react-native-watch-connectivity": "^3.0.1",
     "react-watchos": "workspace:*"
   },
   "devDependencies": {
