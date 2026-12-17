@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.13.1](https://github.com/emindeniz99/react-watchos/compare/react-watchos-v0.13.0...react-watchos-v0.13.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** clear the cross-spawn advisories and refresh the toolchain ([0702a1e](https://github.com/emindeniz99/react-watchos/commit/0702a1e494955f1a8622c0b216fbc02c07ff2c5b))
+* **deps:** vendor quickjs-ng v0.18.0 ([04c56e7](https://github.com/emindeniz99/react-watchos/commit/04c56e7fec7244eb1989c96fb6c8c3bffa838b4f))
+* **deps:** vendor quickjs-ng v0.18.0 ([ec8674c](https://github.com/emindeniz99/react-watchos/commit/ec8674c07362b6ff9e224d00bd56399f9a86972e))
+
 ## [0.13.0](https://github.com/emindeniz99/react-watchos/compare/react-watchos-v0.12.0...react-watchos-v0.13.0) (2026-10-04)
 
 
