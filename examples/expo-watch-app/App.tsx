@@ -11,9 +11,14 @@ import { sendMessage, watchEvents } from "react-native-watch-connectivity";
 export default function App() {
   const [fromWatch, setFromWatch] = useState("none yet");
   useEffect(() => {
-    const unsubscribe = watchEvents.addListener("message", (m) =>
-      setFromWatch(JSON.stringify(m)),
-    );
+    // The watch's sendToPhone asks for a reply, so answer every message.
+    // Without a reply the watch's promise rejects on the WCSession timeout,
+    // and react-native-watch-connectivity 3.x keeps each unanswered reply
+    // handler in memory.
+    const unsubscribe = watchEvents.addListener("message", (m, reply) => {
+      setFromWatch(JSON.stringify(m));
+      reply?.({ ok: true, receivedAt: Date.now() });
+    });
     return () => unsubscribe();
   }, []);
   return (
