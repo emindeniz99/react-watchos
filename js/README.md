@@ -250,7 +250,7 @@ module.exports = {
 };
 ```
 
-That is jest-expo's `transformIgnorePatterns` (SDK 57) with `react-watchos`
+That is jest-expo's `transformIgnorePatterns` (SDK 58) with `react-watchos`
 added to the first entry. Setting the key in your config REPLACES the
 preset's array rather than extending it, so copy all three entries: the last
 two re-ignore the reanimated Babel plugin and `@react-native/babel-preset`,

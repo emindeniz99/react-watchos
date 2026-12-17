@@ -251,7 +251,7 @@ jobs:
           '
 
   # The declared PEER floors, walked the same way. js/package.json promises
-  # `expo >=56`, `@bacons/apple-targets ^4 || ^5`, `esbuild >=0.27`, the Babel
+  # `expo >=58`, `@bacons/apple-targets ^4 || ^5`, `esbuild >=0.27`, the Babel
   # trio and the React pair — and every job here installs whatever the
   # workspace lockfile resolved, so the lowest version each range admits had
   # never been loaded by anything. A floor nothing runs is a claim

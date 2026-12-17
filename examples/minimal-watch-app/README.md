@@ -41,8 +41,8 @@ local checkout):
 
 ```json
 "dependencies": {
-  "react": "^19.2.0",
-  "react-reconciler": "0.33.0",
+  "react": "^19.3.0",
+  "react-reconciler": "0.34.0",
   "react-watchos": "workspace:*"
 }
 ```
