@@ -6,13 +6,21 @@
  * the runtime constants.
  *
  * WHY THIS FILE EXISTS — the types/runtime version mismatch:
- * the runtime peer is pinned EXACTLY to react-reconciler@0.33.0, and the
- * typings are now @types/react-reconciler@0.33.0 — the SAME major, and
- * still not the same contract. 0.33.0 of the typings fixed the two rows
- * that were about the reconciler *instance*, but left the HostConfig
- * essentially at 0.32. Re-measured against @types 0.33.0 and
- * cjs/react-reconciler.{development,production}.js on 2026-07-29 by
- * deleting the cast and reading tsc:
+ * the runtime peer is pinned EXACTLY to react-reconciler@0.34.0 (React
+ * 19.3), with @types/react-reconciler@0.34.x next to it. The drift list
+ * below was measured against @types 0.33.0 and the 0.33 cjs builds on
+ * 2026-07-29 by deleting the cast and reading tsc. @types 0.34.1 reworked
+ * the HostConfig declaration (its .d.ts now gives getChildHostContext the
+ * runtime's two arguments and the constants their runtime values, and
+ * drops the phantom `flushSync`), so some rows below may be fixed; the
+ * delete-the-cast re-measure against 0.34.1 is still owed
+ * (docs/reconciler-version-matrix.md). The runtime
+ * side WAS re-diffed for 0.34.0 on 2026-12-17: same exports, same
+ * createContainer/updateContainerSync arity, same lane values, and the
+ * new host-config reads are the view-transition and fragment-ref members
+ * documented on WatchHostConfig below.
+ *
+ * As measured against @types 0.33.0:
  *
  * FIXED by @types 0.33.0 (no longer reasons to cast):
  *  - Reconciler instance: `updateContainerSync` and `flushSyncWork` are now
@@ -79,8 +87,9 @@ import {
 } from "react-reconciler/constants";
 
 /**
- * Priority lane an update is scheduled at. Values are the 0.33 runtime's
- * (the @types literals are stale in 0.33 too — see header); treat them as
+ * Priority lane an update is scheduled at. Values are the runtime's
+ * (unchanged from 0.33 to 0.34; the @types 0.33 literals were stale — see
+ * header); treat them as
  * opaque numbers, compare only against the constants below.
  */
 export type EventPriority = number;
@@ -94,16 +103,17 @@ export const DiscreteEventPriority: EventPriority =
 export const DefaultEventPriority: EventPriority = RuntimeDefaultEventPriority;
 
 /**
- * The host-config contract react-reconciler@0.33 ACTUALLY exercises for a
+ * The host-config contract react-reconciler@0.34 ACTUALLY exercises for a
  * mutation-mode, non-hydrating renderer — every member the renderer
- * provides, with the argument lists the 0.33 runtime really passes
- * (several still differ from the @types 0.33 typings; implementations may
+ * provides, with the argument lists the 0.34 runtime really passes
+ * (several differed from the @types 0.33 typings; implementations may
  * declare fewer/narrower parameters as usual). Members the runtime reads
  * but this renderer does not provide (hydration, persistence, resources,
- * singletons, view transitions, fragment instances, test selectors,
- * getInstanceFromNode & friends) are deliberately absent: the flags below
- * gate their code paths off, and the suite + embed smoke prove absence is
- * fine.
+ * singletons, test selectors, getInstanceFromNode & friends) are
+ * deliberately absent: the flags below gate their code paths off, and the
+ * suite + embed smoke prove absence is fine. View transitions and fragment
+ * refs are NOT behind a flag in 0.34 (React 19.3 exports <ViewTransition>
+ * and accepts a ref on <Fragment>), so their members are present below.
  */
 export interface WatchHostConfig<Type, Props, Container, Instance> {
   // Mode flags — pinned to literals because flipping any of these changes
@@ -116,11 +126,11 @@ export interface WatchHostConfig<Type, Props, Container, Instance> {
   supportsSingletons: false;
   supportsTestSelectors: false;
   isPrimaryRenderer: boolean;
-  /** Read but discarded by 0.33 (both builds). */
+  /** Read but discarded by 0.34 (both builds). */
   warnsIfNotActing: boolean;
   /** Sentinel scheduleTimeout's handle is compared against. */
   noTimeout: -1;
-  // DevTools identity — 0.33 reads these from the host config (NOT from
+  // DevTools identity — 0.34 reads these from the host config (NOT from
   // injectIntoDevTools arguments, which no longer exist).
   rendererVersion: string;
   rendererPackageName: string;
@@ -130,7 +140,7 @@ export interface WatchHostConfig<Type, Props, Container, Instance> {
   // null when crossing a Suspense boundary ("Expected host context to
   // exist"), so the type forbids the null the @types typings allow.
   getRootHostContext(rootContainer: Container): object;
-  /** 0.33 passes (parent, type); the typings' 3rd rootContainer arg is stale. */
+  /** 0.34 passes (parent, type); @types 0.33 declared a stale 3rd arg. */
   getChildHostContext(parentHostContext: object, type: Type): object;
 
   getPublicInstance(instance: Instance): Instance;
@@ -156,11 +166,11 @@ export interface WatchHostConfig<Type, Props, Container, Instance> {
   ): Instance;
   shouldSetTextContent(type: Type, props: Props): boolean;
   appendInitialChild(parentInstance: Instance, child: Instance): void;
+  /** 0.33 and 0.34 both pass four arguments: no rootContainer. */
   finalizeInitialChildren(
     instance: Instance,
     type: Type,
     props: Props,
-    rootContainer: Container,
     hostContext: object,
   ): boolean;
 
@@ -217,12 +227,12 @@ export interface WatchHostConfig<Type, Props, Container, Instance> {
   shouldAttemptEagerTransition(): boolean;
   /** Dev-build scheduler profiling hook; prod discards it. */
   trackSchedulerEvent(): void;
-  /** Read but discarded by 0.33 (post-paint flag off in this build). */
+  /** Read but discarded by 0.34 (post-paint flag off in this build). */
   requestPostPaintCallback(callback: (time: number) => void): void;
 
   // Suspensey-commit surface. maySuspendCommit returning false keeps every
-  // deeper member unreachable; signatures still document the real 0.33
-  // shapes (@types 0.33 still declares preloadInstance/suspendInstance without the
+  // deeper member unreachable; signatures document the real 0.34 shapes
+  // (@types 0.33 declared preloadInstance/suspendInstance without the
   // instance/state arguments).
   maySuspendCommit(type: Type, props: Props): boolean;
   maySuspendCommitOnUpdate(
@@ -238,8 +248,14 @@ export interface WatchHostConfig<Type, Props, Container, Instance> {
     type: Type,
     props: Props,
   ): void;
-  /** Read but discarded by 0.33 (view transitions flagged off). */
-  suspendOnActiveViewTransition(container: Container): boolean;
+  /**
+   * 0.34 calls (suspendedState, container) on every commit of a transition
+   * or retry lane. Returning false means "no view transition is running".
+   */
+  suspendOnActiveViewTransition(
+    suspendedState: unknown,
+    container: Container,
+  ): boolean;
   waitForCommitToBeReady(
     suspendedState: unknown,
     timeoutOffsetMs: number,
@@ -251,13 +267,82 @@ export interface WatchHostConfig<Type, Props, Container, Instance> {
   resetFormInstance(form: unknown): void;
   /**
    * Dev-build console badging for boundary-caught errors; prod discards
-   * it. 0.33 calls (methodName, args, badgeName) and invokes the return.
+   * it. 0.34 calls (methodName, args, badgeName) and invokes the return.
    */
   bindToConsole(
     methodName: string,
     args: unknown[],
     badgeName: string,
   ): () => void;
+
+  // View transitions (React 19.3 <ViewTransition>). The watch has no
+  // animation layer behind these, so the renderer takes React Native
+  // Fabric's fallback shape: startViewTransition runs the commit phases
+  // synchronously and returns null (no running transition), which keeps
+  // stopViewTransition and addViewTransitionFinishedListener unreachable
+  // and skips the onEnter/onUpdate/onExit callbacks. Children of a
+  // <ViewTransition> render as if it were a Fragment.
+  startViewTransition(
+    suspendedState: unknown,
+    container: Container,
+    transitionTypes: unknown,
+    mutationCallback: () => void,
+    layoutCallback: () => void,
+    afterMutationCallback: () => void,
+    spawnedWorkCallback: () => void,
+    passiveCallback: () => void,
+    errorCallback: (error: unknown) => void,
+    blockedCallback: (reason: unknown) => void,
+    finishedAnimation: () => void,
+  ): null;
+  /** Unreachable while startViewTransition returns null. */
+  stopViewTransition(transition: unknown): void;
+  /** Unreachable while startViewTransition returns null. */
+  addViewTransitionFinishedListener(
+    transition: unknown,
+    callback: () => void,
+  ): void;
+  /** The `ref` value React hands a <ViewTransition>'s ref callback. */
+  createViewTransitionInstance(name: string): { name: string };
+  applyViewTransitionName(
+    instance: Instance,
+    name: string,
+    className: string | null,
+  ): void;
+  restoreViewTransitionName(instance: Instance, props: Props): void;
+  cancelViewTransitionName(
+    instance: Instance,
+    name: string,
+    props: Props,
+  ): void;
+  cancelRootViewTransitionName(container: Container): void;
+  restoreRootViewTransitionName(container: Container): void;
+  /** Opaque to React: only handed back to the three predicates below. */
+  measureInstance(instance: Instance): object;
+  /** Gesture transitions only (startGestureTransition is absent). */
+  measureClonedInstance(instance: Instance): object;
+  wasInstanceInViewport(measurement: object): boolean;
+  hasInstanceChanged(previous: object, next: object): boolean;
+  hasInstanceAffectedParent(previous: object, next: object): boolean;
+
+  // Fragment refs (React 19.3 `<Fragment ref>`). Not supported on the
+  // watch: createFragmentInstance throws a plain error, which React reports
+  // like any other commit-phase error (nearest error boundary, then the
+  // root's onUncaughtError). The three members after it only run for a
+  // fragment that already has an instance, so they never run here.
+  createFragmentInstance(fragmentFiber: unknown): never;
+  commitNewChildToFragmentInstance(
+    child: Instance,
+    fragmentInstance: unknown,
+  ): void;
+  deleteChildFromFragmentInstance(
+    child: Instance,
+    fragmentInstance: unknown,
+  ): void;
+  updateFragmentInstanceFiber(
+    fragmentFiber: unknown,
+    fragmentInstance: unknown,
+  ): void;
 }
 
 declare const opaqueRootBrand: unique symbol;
@@ -271,9 +356,9 @@ export interface OpaqueRoot {
 }
 
 /**
- * What the 0.33 factory really returns — the slice this package consumes,
+ * What the 0.34 factory really returns — the slice this package consumes,
  * with the runtime's true signatures (verified against the cjs builds;
- * see the header for how @types 0.33 still disagrees). This is the contract THE CAST
+ * see the header for how the typings disagree). This is the contract THE CAST
  * below asserts, so keep it honest: the compiler checks every use against
  * it, and only the suite + embed smoke check IT against the runtime.
  */
@@ -310,7 +395,7 @@ interface ReconcilerExports<Container> {
   flushSyncWork(): boolean;
   /** True when passive effects were actually flushed. */
   flushPassiveEffects(): boolean;
-  /** No arguments in 0.33 — identity comes from the host config. */
+  /** No arguments since 0.33 — identity comes from the host config. */
   injectIntoDevTools(): boolean;
   defaultOnCaughtError(error: unknown): void;
   defaultOnRecoverableError(error: unknown): void;
@@ -320,22 +405,23 @@ interface ReconcilerExports<Container> {
  * THE one unsafe cast in this package — the bridge between our typed
  * contract and the mistyped library.
  *
- * WHY: @types/react-reconciler@0.33 still mis-describes the pinned 0.33
- * runtime (full drift list in the header). Measured 2026-07-29 by deleting
- * this cast: its factory type rejects our valid host config (it demands
- * five members 0.33 tolerates missing), rejects `injectIntoDevTools()`
- * with no args, cannot see `defaultOn*Error` on the instance, and rejects
- * a null `onDefaultTransitionIndicator` — six tsc errors. It also infers
- * `HostConfig<unknown × 14>` and types roots as `any`, so routing through
- * it would need TWO casts and would lose the Container/OpaqueRoot typing
- * this file provides. One cast here is the cheapest honest bridge.
+ * WHY: @types/react-reconciler@0.33 mis-described the 0.33 runtime (full
+ * drift list in the header; the 0.34.1 re-measure is owed). Measured
+ * 2026-07-29 by deleting this cast: its factory type rejects our valid host
+ * config (it demands five members 0.33 tolerates missing), rejects
+ * `injectIntoDevTools()` with no args, cannot see `defaultOn*Error` on the
+ * instance, and rejects a null `onDefaultTransitionIndicator` — six tsc
+ * errors. It also infers `HostConfig<unknown × 14>` and types roots as `any`,
+ * so routing through it would need TWO casts and would lose the
+ * Container/OpaqueRoot typing this file provides. One cast here is the
+ * cheapest honest bridge.
  *
  * WHAT IT HIDES: the compiler no longer connects the library to
  * WatchHostConfig / ReconcilerExports. If a future react-reconciler stops
  * reading a member, changes an argument list, or renames an export, tsc
  * stays green and only the vitest suite + tools/embed-smoke (the real
  * QuickJS engine) catch it. That risk is bounded by pinning the runtime
- * exactly (peer "react-reconciler": "0.33.0").
+ * exactly (peer "react-reconciler": "0.34.0").
  *
  * UPGRADE: never bump the pin without re-verifying both interfaces against
  * the new runtime — procedure in docs/reconciler-version-matrix.md.

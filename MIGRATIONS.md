@@ -11,6 +11,26 @@ first, and only versions with consumer-facing action items appear.
      package); the npm-page README links here by absolute GitHub URL so a
      registry consumer can still find it. -->
 
+## 0.13.x → 0.14.0
+
+**react-watchos now needs React 19.3 and Expo SDK 58.** The peer ranges
+moved from `react ^19.2.0`, `react-reconciler 0.33.0`, `expo >=56.0.0` and
+`@expo/config-plugins >=56.0.0` to `react ^19.3.0`, `react-reconciler
+0.34.0`, `expo >=58.0.0` and `@expo/config-plugins >=58.0.0`. Expo SDK 58
+is the first SDK whose `expo install` pins React 19.3, and the watch bundle
+must contain exactly one React copy, so the two move together.
+
+- Upgrade the app to Expo SDK 58 (`npx expo install expo@^58` and then
+  `npx expo install --fix`), which moves `react` to 19.3.0 and
+  `react-native` to 0.88.
+- Set `react-reconciler` to exactly `0.34.0` in the app's `package.json`.
+- If you use `@types/react`, move it to `~19.3.0`.
+
+Two React 19.3 features have no watch counterpart. `<ViewTransition>`
+renders its children and the update commits without an animation. A ref
+on `<Fragment>` throws `refs on <Fragment> are not supported`; put the ref
+on a component inside the fragment instead.
+
 ## 0.11.x → 0.12.0
 
 **The AI API now runs on Apple Intelligence via Private Cloud Compute, the

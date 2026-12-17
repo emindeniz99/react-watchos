@@ -108,8 +108,16 @@ let currentUpdatePriority: EventPriority = NoEventPriority;
 
 const emptyContext = {};
 
+/** What measureInstance hands back: the watch has no layout to measure. */
+const noMeasurement = {};
+
+/** Thrown when a ref is attached to a <Fragment> (React 19.3). */
+const FRAGMENT_REF_ERROR =
+  "react-watchos: refs on <Fragment> are not supported. Put the ref on a " +
+  "component inside the fragment instead.";
+
 // The annotation is load-bearing: WatchHostConfig is the typed record of
-// what react-reconciler@0.33 actually calls (ARCH-14), so tsc proves this
+// what react-reconciler@0.34 actually calls (ARCH-14), so tsc proves this
 // object implements that contract completely — no extra members, none
 // missing, no drifted signature.
 const hostConfig: WatchHostConfig<
@@ -288,6 +296,46 @@ const hostConfig: WatchHostConfig<
     const fn: unknown = console[method];
     if (typeof fn === "function") fn.apply(console, args);
   },
+
+  // <ViewTransition> renders its children with no animation (see
+  // WatchHostConfig). Running the phases in order and returning null is
+  // React Native Fabric's own fallback when it cannot start a transition.
+  startViewTransition(
+    _suspendedState,
+    _container,
+    _transitionTypes,
+    mutationCallback,
+    layoutCallback,
+    _afterMutationCallback,
+    spawnedWorkCallback,
+  ) {
+    mutationCallback();
+    layoutCallback();
+    spawnedWorkCallback();
+    return null;
+  },
+  stopViewTransition() {},
+  addViewTransitionFinishedListener(_transition, callback) {
+    callback();
+  },
+  createViewTransitionInstance: (name: string) => ({ name }),
+  applyViewTransitionName() {},
+  restoreViewTransitionName() {},
+  cancelViewTransitionName() {},
+  cancelRootViewTransitionName() {},
+  restoreRootViewTransitionName() {},
+  measureInstance: () => noMeasurement,
+  measureClonedInstance: () => noMeasurement,
+  wasInstanceInViewport: () => true,
+  hasInstanceChanged: () => false,
+  hasInstanceAffectedParent: () => false,
+
+  createFragmentInstance() {
+    throw new Error(FRAGMENT_REF_ERROR);
+  },
+  commitNewChildToFragmentInstance() {},
+  deleteChildFromFragmentInstance() {},
+  updateFragmentInstanceFiber() {},
 };
 
 // One reconciler instance for every root in the runtime — the adapter is
@@ -296,9 +344,9 @@ const reconciler = createReconciler(hostConfig);
 
 // Register with React DevTools if a backend hook is present (e.g.
 // react-devtools-core connected over the dev server). Inert otherwise.
-// 0.33 takes no arguments: the registration identity comes from the host
-// config (rendererVersion/rendererPackageName), and bundleType from which
-// react-reconciler build (dev/prod) the bundle carries.
+// Since 0.33 it takes no arguments: the registration identity comes from
+// the host config (rendererVersion/rendererPackageName), and bundleType from
+// which react-reconciler build (dev/prod) the bundle carries.
 try {
   reconciler.injectIntoDevTools();
 } catch {

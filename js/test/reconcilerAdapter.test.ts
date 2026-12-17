@@ -8,12 +8,10 @@ import {
 } from "../src/reconcilerAdapter";
 
 // ARCH-14: react-reconciler internals are not a stable public renderer API,
-// and the installed typings (@types/react-reconciler@0.33) STILL describe a
-// different contract than the pinned runtime (react-reconciler@0.33) — the
-// 0.33 typings fixed updateContainerSync/flushSyncWork and createContainer's
-// arity but kept the HostConfig stale, and still declare a `flushSync` the
-// runtime instance does not have (see docs/reconciler-version-matrix.md for
-// the surviving rows). The whole mitigation is ONE adapter file + exact pinned
+// and the typings (@types/react-reconciler) described a different contract
+// than the runtime for several releases. @types 0.34.1 fixed the lane
+// constants and dropped the phantom `flushSync`, and its reworked HostConfig
+// has not been re-measured yet (see docs/reconciler-version-matrix.md). The whole mitigation is ONE adapter file + exact pinned
 // versions + the tested matrix. These tests are the upgrade fixtures: they
 // fail the moment either half of that story drifts.
 
@@ -43,7 +41,7 @@ describe("ARCH-14: the adapter is the only reconciler boundary", () => {
 
   it("the tested version matrix row is what is actually installed", () => {
     // Exact pins are load-bearing: the adapter's single unsafe cast asserts
-    // a contract verified against react-reconciler@0.33.0 specifically. A
+    // a contract verified against react-reconciler@0.34.0 specifically. A
     // bump must go through the upgrade procedure in
     // docs/reconciler-version-matrix.md (and add a row), not slide through
     // a range.
@@ -54,27 +52,26 @@ describe("ARCH-14: the adapter is the only reconciler boundary", () => {
       devDependencies: Record<string, string>;
       peerDependencies: Record<string, string>;
     };
-    expect(pkg.peerDependencies["react-reconciler"]).toBe("0.33.0");
-    expect(pkg.devDependencies["react-reconciler"]).toBe("0.33.0");
-    expect(pkg.peerDependencies.react).toBe("^19.2.0");
-    expect(pkg.dependencies["@types/react-reconciler"]).toBe("^0.33.0");
+    expect(pkg.peerDependencies["react-reconciler"]).toBe("0.34.0");
+    expect(pkg.devDependencies["react-reconciler"]).toBe("0.34.0");
+    expect(pkg.peerDependencies.react).toBe("^19.3.0");
+    expect(pkg.dependencies["@types/react-reconciler"]).toBe("^0.34.0");
     // The react DEV floor is part of the row too, and it used to be the one
     // pin nothing here asserted: raising it above what app/ and the examples
     // install fragments the workspace into two react copies (a non-booting
     // watch bundle), and it silently outdates the matrix's "in lockfile"
     // parenthetical. Move it only together with those consumers and the row.
-    expect(pkg.devDependencies.react).toBe("^19.2.0");
+    expect(pkg.devDependencies.react).toBe("^19.3.0");
   });
 
-  it("the typings' `flushSync` still has no runtime counterpart", () => {
-    // Drift row the typings have carried since 0.32: `Reconciler` declares
-    // flushSync(): void / flushSync<R>(fn), but no build defines it — the
-    // runtime member is flushSyncFromReconciler. Nothing here calls it, so
-    // tsc CANNOT catch a maintainer who trusts the typings and adds it to
-    // ReconcilerExports: the factory cast makes that green, and it throws
-    // "flushSync is not a function" on the watch instead. This test fails
-    // if upstream ever adds the member (delete the caveat and use it) or if
-    // the adapter starts calling it (use flushSyncFromReconciler instead).
+  it("the runtime still has no `flushSync`, and the adapter never calls it", () => {
+    // The typings declared flushSync(): void / flushSync<R>(fn) from 0.32
+    // through 0.33, but no build defines it: the runtime member is
+    // flushSyncFromReconciler. @types 0.34.1 dropped the phantom, but the
+    // factory cast would still hide a call to it, which throws "flushSync
+    // is not a function" on the watch. This test fails if upstream ever
+    // adds the member (delete the caveat and use it) or if the adapter
+    // starts calling it (use flushSyncFromReconciler instead).
     const runtime = readFileSync(
       join(
         __dirname,
@@ -91,10 +88,10 @@ describe("ARCH-14: the adapter is the only reconciler boundary", () => {
     expect(/reconciler\.flushSync\b(?!From|Work)/.test(adapter)).toBe(false);
   });
 
-  it("re-exported priority constants carry the 0.33 runtime values", () => {
-    // Pinned to the RUNTIME's lane values — deliberately not the stale
-    // @types/react-reconciler literals (Discrete 1, Default 16), which 0.33
-    // ships byte-identical to 0.32 and are still wrong. A
+  it("re-exported priority constants carry the 0.34 runtime values", () => {
+    // Pinned to the RUNTIME's lane values, not to the typings: 0.32 and
+    // 0.33 typings shipped wrong literals (Discrete 1, Default 16), and
+    // @types 0.34.1 now matches the runtime. A
     // failure here means the installed reconciler changed its lane
     // encoding: re-verify the adapter per the version-matrix procedure.
     expect(NoEventPriority).toBe(0);

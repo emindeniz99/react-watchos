@@ -13,7 +13,7 @@ they are numbered for. The mitigation is three-legged:
    consumes its fully-typed surface (`WatchHostConfig`, `WatchReconciler`,
    typed priority constants).
 2. **Exact pinned versions** — the runtime peer is `react-reconciler:
-   "0.33.0"`, not a range: the cast means tsc cannot see a contract change,
+   "0.34.0"`, not a range: the cast means tsc cannot see a contract change,
    so only versions that went through the procedure below may install.
 3. **This matrix** — the record of which combinations are actually tested,
    and how to add a row.
@@ -29,28 +29,37 @@ watch.
 | `^19.2.0` (19.2.3 in lockfile) | `0.33.0` (exact) | `^0.32.0` (0.32.3) | ✅ tested 2026-07-17 — vitest suite (410) + `tools/embed-smoke/run.sh` (quickjs-ng: app + widget + bytecode boot, dispatch/nav transaction, heap + boot budgets) |
 | `^19.2.0` (19.2.3 in lockfile) | `0.33.0` (exact) | `^0.33.0` (0.33.0) | ✅ tested 2026-07-29 — vitest suite (646) + swift 374 + `tools/embed-smoke/run.sh` (quickjs-ng: app + widget + bytecode boot, dispatch/nav transaction, heap 2.1 MB, boot 33.3 ms source / 9.2 ms bytecode) + both examples' bundles built and booted |
 
-**Not taken (2026-09-17): react 19.3.0 + react-reconciler 0.34.0** (both
-published 2026-09-09, cooldown-clear). The pair itself is a routine row;
-the reason to wait is the consumer side. Expo SDK 57's `expo install`
-pins react 19.2.x, so a `^19.3` peer here hands every Expo 57 app a second
-React copy in its watch bundle — the boot failure described below. Revisit
-when the Expo SDK the examples track moves to react 19.3 (SDK 58), and take
-`app/`, both examples and this row in the same commit.
+| `^19.3.0` (19.3.0 in lockfile) | `0.34.0` (exact) | `^0.34.0` (0.34.1) | ⏳ 2026-12-17 — runtime re-diffed against 0.33 (same exports, same `createContainer` / `updateContainerSync` arity, same lane values); CI on the upgrade PR is the test run. The delete-the-cast re-measure against @types 0.34.1 is still owed. |
 
-`react` and `react-reconciler` are a lockstep pair (0.33.0 is cut from the
-React 19.2 tree and reports `reconcilerVersion: "19.2.0"` to DevTools);
+**Taken (2026-12-17): react 19.3.0 + react-reconciler 0.34.0**, together
+with Expo SDK 58, whose `expo install` pins react 19.3.0. It was held back
+on 2026-09-17 because Expo SDK 57 pinned react 19.2.x, and a `^19.3` peer
+would have handed every Expo 57 app a second React copy (the boot failure
+described below). `app/`, both examples and this row moved in the same
+commit, and the peer floors moved to `react ^19.3.0` and `expo >=58.0.0`.
+
+What 0.34 changed for a host renderer: React 19.3 turns on
+`<ViewTransition>` and refs on `<Fragment>`, and both call host-config
+members 0.33 never called. The watch has neither feature, so
+`renderer.ts` gives `startViewTransition` the React Native fallback (run
+the mutation, layout and spawned-work callbacks, return `null`), makes the
+naming and measuring members no-ops, and throws a clear error from
+`createFragmentInstance`. `test/react-19.3.test.tsx` pins those fallbacks.
+
+`react` and `react-reconciler` are a lockstep pair (0.34.0 is cut from the
+React 19.3 tree and reports `reconcilerVersion: "19.3.0"` to DevTools);
 never bump one without the other.
 
 The react cell is one version for the WHOLE workspace, not just `js/`. `app/`
-and `examples/expo-watch-app` pin react exactly (`19.2.3`, what `expo install`
-wrote), so a caret floor in `js/` that resolves above that pin gives those
+and `examples/expo-watch-app` pin react exactly (`19.3.0` today, what
+`expo install` wrote), so a caret floor in `js/` that resolves above that pin gives those
 consumers two react copies in one watch bundle — the reconciler binds the
 hooks dispatcher to one and the app's components read the other, so the first
 `useState` throws and the watch renders nothing. That shipped once: `7fe2d57`
 moved the `js/` and `examples/minimal-watch-app` floors to `^19.2.8` as a
 "dev/test only" patch bump, and the Expo example's bundle went to 8×19.2.3 +
-12×19.2.8 records and died at boot in real QuickJS. Both floors are back at
-`^19.2.0`; the two patches build byte-identical bundles (611434 B either way),
+12×19.2.8 records and died at boot in real QuickJS. Both floors went back to
+`^19.2.0` (they are `^19.3.0` since the 0.34 row); the two patches build byte-identical bundles (611434 B either way),
 so the bump bought nothing the fragmentation was worth. `test/reconcilerAdapter.test.ts`
 now pins the dev floor as well as the peer range, and every build through the
 preset fails if the module graph contains more than one react
@@ -178,7 +187,7 @@ source, so consumers' typecheckers resolve the adapter's imports too.
 
 ## Dependency statement (deliberately unchanged)
 
-`react-reconciler` stays a **peerDependency at the exact pin `0.33.0`**
+`react-reconciler` stays a **peerDependency at the exact pin `0.34.0`**
 (mirrored as a devDependency for our own gates):
 
 - *Peer, not regular dependency:* the consumer's bundler must resolve ONE
@@ -188,7 +197,7 @@ source, so consumers' typecheckers resolve the adapter's imports too.
 - *Exact, not a range:* the adapter's cast blinds tsc to contract changes,
   so the pin is what guarantees only matrix-tested versions ever install.
   The 2026-07-01 alternatives review (NF-36) flags the exact pin as a
-  dedupe footgun and suggests `~0.33.0` plus a runtime dual-copy
+  dedupe footgun and suggests a tilde range like `~0.34.0` plus a runtime dual-copy
   assertion; that stays the documented revisit path — do it only together
   with that assertion, and treat every patch bump as a matrix row (steps
   above), since the cast hides even patch-level contract drift.

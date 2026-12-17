@@ -6,7 +6,7 @@
 
 # Class: WatchRoot
 
-Defined in: [js/src/renderer.ts:308](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L308)
+Defined in: [js/src/renderer.ts:356](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L356)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [js/src/renderer.ts:308](https://github.com/emindeniz99/react-watcho
 
 > **new WatchRoot**(`host`, `onDispose?`): `WatchRoot`
 
-Defined in: [js/src/renderer.ts:325](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L325)
+Defined in: [js/src/renderer.ts:373](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L373)
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [js/src/renderer.ts:325](https://github.com/emindeniz99/react-watcho
 
 > **dispatchEvent**(`event`): [`DispatchResult`](../interfaces/DispatchResult.md)
 
-Defined in: [js/src/renderer.ts:486](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L486)
+Defined in: [js/src/renderer.ts:534](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L534)
 
 Entry point for native interaction events. `handled` is false for
 unknown/stale nodes or events with no handler — but the seq is ALWAYS
@@ -68,7 +68,7 @@ back. Other events: `accepted` mirrors `handled`.
 
 > **dispose**(): `void`
 
-Defined in: [js/src/renderer.ts:442](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L442)
+Defined in: [js/src/renderer.ts:490](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L490)
 
 ARCH-08: the deterministic teardown for a root and everything installed
 FOR it. In order:
@@ -103,7 +103,7 @@ Idempotent: a second call is a no-op.
 
 > **inspect**(): `object`
 
-Defined in: [js/src/renderer.ts:458](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L458)
+Defined in: [js/src/renderer.ts:506](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L506)
 
 Debug inspector: the current serialized tree + commit count.
 
@@ -125,7 +125,7 @@ Debug inspector: the current serialized tree + commit count.
 
 > **render**(`element`): `void`
 
-Defined in: [js/src/renderer.ts:407](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L407)
+Defined in: [js/src/renderer.ts:455](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L455)
 
 #### Parameters
 
@@ -143,7 +143,7 @@ Defined in: [js/src/renderer.ts:407](https://github.com/emindeniz99/react-watcho
 
 > **runSync**\<`T`\>(`fn`): `T`
 
-Defined in: [js/src/renderer.ts:530](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L530)
+Defined in: [js/src/renderer.ts:578](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L578)
 
 Runs `fn` at urgent (discrete) priority and flushes synchronously, so
 any state it changes commits before returning — the same path a tap
@@ -173,7 +173,7 @@ scheduler's next default-priority turn.
 
 > **unmount**(): `void`
 
-Defined in: [js/src/renderer.ts:413](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L413)
+Defined in: [js/src/renderer.ts:461](https://github.com/emindeniz99/react-watchos/blob/main/js/src/renderer.ts#L461)
 
 #### Returns
 
