@@ -1,9 +1,9 @@
 import {
   Fragment,
+  type FragmentInstance,
   startTransition,
   useState,
   ViewTransition,
-  type FragmentInstance,
 } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { MemoryHost, Text, VStack, WatchRoot } from "../src/index";
@@ -59,7 +59,8 @@ describe("React 19.3 host features", () => {
     expect(() =>
       new WatchRoot(host).render(
         <Fragment ref={ref}>
-          <Text>x</Text>
+          <Text>a</Text>
+          <Text>b</Text>
         </Fragment>,
       ),
     ).toThrow(/refs on <Fragment> are not supported/);
